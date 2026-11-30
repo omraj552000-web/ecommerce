@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopEasy - My Orders</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="header"></header>
+  <main>
+    <h1>My Orders</h1>
+    <div id="orders"></div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    (async () => {
+      const box = document.getElementById('orders');
+      if (!Auth.token) { box.innerHTML = '<div class="panel"><p>Please <a href="/login.html"><u>login</u></a> to see your orders.</p></div>'; return; }
+      try {
+        const orders = await api('/orders');
+        if (!orders.length) { box.innerHTML = '<div class="panel"><p>No orders yet.</p></div>'; return; }
+        box.innerHTML = orders.map(o => `
+          <div class="order panel">
+            <strong>Order #${o.id}</strong> <span class="muted">${escapeHtml(o.created_at)} · ${escapeHtml(o.status)}</span>
+            <ul style="margin:8px 0 8px 20px">
+              ${o.items.map(i => `<li>${escapeHtml(i.name)} × ${i.quantity} — ${money(i.price * i.quantity)}</li>`).join('')}
+            </ul>
+            <div><strong>Total: ${money(o.total)}</strong></div>
+            <div class="muted">Ship to: ${escapeHtml(o.address)}</div>
+          </div>`).join('');
+      } catch (e) {
+        box.innerHTML = `<p class="error">${escapeHtml(e.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>

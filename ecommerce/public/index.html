@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopEasy - Products</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="header"></header>
+  <main>
+    <h1>All Products</h1>
+    <form class="search" id="searchForm">
+      <input id="q" placeholder="Search products...">
+      <button class="btn">Search</button>
+    </form>
+    <div class="grid" id="products"></div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    async function load(q = '') {
+      const list = await api('/products' + (q ? '?q=' + encodeURIComponent(q) : ''));
+      const box = document.getElementById('products');
+      if (!list.length) { box.innerHTML = '<p>No products found.</p>'; return; }
+      box.innerHTML = list.map(p => `
+        <div class="card">
+          <a href="/product.html?id=${p.id}"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}"></a>
+          <div class="body">
+            <a href="/product.html?id=${p.id}"><strong>${escapeHtml(p.name)}</strong></a>
+            <span class="price">${money(p.price)}</span>
+            <button class="btn" data-id="${p.id}">Add to Cart</button>
+          </div>
+        </div>`).join('');
+      box.querySelectorAll('button[data-id]').forEach(b => {
+        b.onclick = () => {
+          Cart.add(list.find(p => p.id == b.dataset.id));
+          b.textContent = 'Added ✓';
+          setTimeout(() => (b.textContent = 'Add to Cart'), 900);
+        };
+      });
+    }
+    document.getElementById('searchForm').onsubmit = e => { e.preventDefault(); load(document.getElementById('q').value); };
+    load();
+  </script>
+</body>
+</html>

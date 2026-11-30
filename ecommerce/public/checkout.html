@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopEasy - Checkout</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="header"></header>
+  <main>
+    <h1>Checkout</h1>
+    <div class="panel" id="box"></div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    const box = document.getElementById('box');
+    const items = Cart.get();
+
+    if (!Auth.token) {
+      box.innerHTML = '<p>Please <a href="/login.html?next=checkout"><u>login</u></a> or <a href="/register.html"><u>register</u></a> to place your order.</p>';
+    } else if (!items.length) {
+      box.innerHTML = '<p>Your cart is empty. <a href="/index.html"><u>Shop now</u></a></p>';
+    } else {
+      box.innerHTML = `
+        <h2>Order Summary</h2>
+        <table>
+          ${items.map(i => `<tr><td>${escapeHtml(i.name)} × ${i.quantity}</td><td>${money(i.price * i.quantity)}</td></tr>`).join('')}
+        </table>
+        <div class="total">Total: ${money(Cart.total())}</div>
+        <form class="form" id="form" style="max-width:100%">
+          <textarea id="address" rows="3" placeholder="Shipping address" required></textarea>
+          <p class="muted">Payment: Cash on Delivery</p>
+          <p class="error" id="err"></p>
+          <button class="btn">Place Order</button>
+        </form>`;
+      document.getElementById('form').onsubmit = async e => {
+        e.preventDefault();
+        try {
+          const r = await api('/orders', {
+            method: 'POST',
+            body: JSON.stringify({
+              address: document.getElementById('address').value,
+              items: items.map(i => ({ product_id: i.id, quantity: i.quantity }))
+            })
+          });
+          Cart.clear();
+          box.innerHTML = `<h2 class="success">Order placed successfully 🎉</h2>
+            <p>Your order number is <strong>#${r.orderId}</strong>. Total: ${money(r.total)}</p>
+            <p style="margin-top:12px"><a class="btn" href="/orders.html">View My Orders</a></p>`;
+        } catch (err) {
+          document.getElementById('err').textContent = err.message;
+        }
+      };
+    }
+  </script>
+</body>
+</html>

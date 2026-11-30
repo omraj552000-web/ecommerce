@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopEasy - Cart</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="header"></header>
+  <main>
+    <h1>Shopping Cart</h1>
+    <div class="panel" id="cart"></div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    function render() {
+      const items = Cart.get();
+      const box = document.getElementById('cart');
+      if (!items.length) {
+        box.innerHTML = '<p>Your cart is empty. <a href="/index.html"><u>Continue shopping</u></a></p>';
+        return;
+      }
+      box.innerHTML = `
+        <table>
+          <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr>
+          ${items.map(i => `
+            <tr>
+              <td>${escapeHtml(i.name)}</td>
+              <td>${money(i.price)}</td>
+              <td class="qty">
+                <button class="btn small secondary" data-dec="${i.id}">−</button>
+                ${i.quantity}
+                <button class="btn small secondary" data-inc="${i.id}">+</button>
+              </td>
+              <td>${money(i.price * i.quantity)}</td>
+              <td><button class="btn small danger" data-rm="${i.id}">Remove</button></td>
+            </tr>`).join('')}
+        </table>
+        <div class="total">Total: ${money(Cart.total())}</div>
+        <div style="text-align:right"><a class="btn" href="/checkout.html">Proceed to Checkout</a></div>`;
+      const qtyOf = id => Cart.get().find(i => i.id == id).quantity;
+      box.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { Cart.update(+b.dataset.inc, qtyOf(b.dataset.inc) + 1); render(); });
+      box.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { Cart.update(+b.dataset.dec, qtyOf(b.dataset.dec) - 1); render(); });
+      box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { Cart.update(+b.dataset.rm, 0); render(); });
+    }
+    render();
+  </script>
+</body>
+</html>

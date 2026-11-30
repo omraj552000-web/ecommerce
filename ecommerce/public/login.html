@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopEasy - Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="header"></header>
+  <main>
+    <div class="panel">
+      <h1 style="text-align:center">Login</h1>
+      <form class="form" id="form">
+        <input id="email" type="email" placeholder="Email" required>
+        <input id="password" type="password" placeholder="Password" required>
+        <p class="error" id="err"></p>
+        <button class="btn">Login</button>
+        <p class="muted">New here? <a href="/register.html"><u>Create an account</u></a></p>
+      </form>
+    </div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('form').onsubmit = async e => {
+      e.preventDefault();
+      try {
+        const data = await api('/login', {
+          method: 'POST',
+          body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value
+            })
+        });
+        Auth.save(data);
+        location.href = new URLSearchParams(location.search).get('next') === 'checkout' ? '/checkout.html' : '/index.html';
+      } catch (err) {
+        document.getElementById('err').textContent = err.message;
+      }
+    };
+  </script>
+</body>
+</html>

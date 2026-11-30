@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopEasy - Product</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="header"></header>
+  <main>
+    <div class="panel detail" id="detail">Loading...</div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    (async () => {
+      const id = new URLSearchParams(location.search).get('id');
+      const box = document.getElementById('detail');
+      try {
+        const p = await api('/products/' + encodeURIComponent(id));
+        box.innerHTML = `
+          <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}">
+          <div>
+            <h1>${escapeHtml(p.name)}</h1>
+            <p class="price" style="font-size:1.5rem;margin:10px 0">${money(p.price)}</p>
+            <p>${escapeHtml(p.description)}</p>
+            <p class="muted" style="margin:10px 0">${p.stock > 0 ? p.stock + ' in stock' : 'Out of stock'}</p>
+            <div class="qty">
+              <label for="qty">Qty</label>
+              <input id="qty" type="number" min="1" max="${p.stock}" value="1" style="width:70px;padding:8px">
+              <button class="btn" id="add" ${p.stock < 1 ? 'disabled' : ''}>Add to Cart</button>
+            </div>
+            <p id="msg" class="success" style="margin-top:10px"></p>
+          </div>`;
+        document.getElementById('add').onclick = () => {
+          const q = Math.max(1, parseInt(document.getElementById('qty').value, 10) || 1);
+          Cart.add(p, q);
+          document.getElementById('msg').textContent = 'Added to cart!';
+        };
+      } catch (e) {
+        box.innerHTML = `<p class="error">${escapeHtml(e.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>
